@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Resto Business Demo</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--text:#15171c;--muted:#6b7280;--line:#e5e7eb;--accent:#111827;--ok:#16a34a}*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--text)}button,input,select,textarea{font:inherit}.wrap{max-width:1100px;margin:auto;padding:18px}.hero{background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px;margin-bottom:18px}.hero h1{margin:6px 0 8px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:1.35fr .65fr;gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.item{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}.photo{height:155px;display:grid;place-items:center;font-size:56px;background:#f3f4f6}.item-body{padding:13px}.item h3{margin:0 0 4px}.price{font-weight:800;margin:7px 0}.btn{border:0;border-radius:12px;padding:10px 13px;background:var(--accent);color:#fff;font-weight:700;cursor:pointer}.btn.secondary{background:#fff;color:var(--text);border:1px solid var(--line)}.btn.ok{background:var(--ok)}.cartline{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.sum{display:flex;justify-content:space-between;font-size:19px;font-weight:800;margin-top:12px}.field{display:grid;gap:6px;margin-top:10px}.field label{font-size:13px;color:var(--muted)}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px;background:#fff}.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.chip{padding:8px 11px;border-radius:999px;background:#f3f4f6;font-size:12px;font-weight:700}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.notice{font-size:12px;color:var(--muted);margin-top:10px}.hide{display:none!important}@media(max-width:800px){.grid{grid-template-columns:1fr}.menu{grid-template-columns:1fr}.hero{padding:18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="chip">BUSINESS MENU DEMO</div>
+    <h1>Urban Bites Restaurant</h1>
+    <div class="muted">Digital Menu • Cart • Delivery / Pickup / Dine-In • Order langsung ke admin</div>
+    <div class="chips"><span class="chip">Open 10:00–23:00</span><span class="chip">Fast Order</span><span class="chip">Mobile Friendly</span></div>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2 style="margin-top:0">Menu</h2>
+      <div class="menu" id="menu"></div>
+    </section>
+
+    <aside class="card">
+      <h2 style="margin-top:0">Pesanan Kamu</h2>
+      <div id="empty" class="muted">Belum ada menu dipilih.</div>
+      <div id="cart"></div>
+      <div class="sum"><span>Total</span><span id="total">$0.00</span></div>
+
+      <div class="field"><label>Nama</label><input id="name" placeholder="Nama customer"></div>
+      <div class="field"><label>No. WhatsApp</label><input id="phone" placeholder="Nomor customer"></div>
+      <div class="field"><label>Tipe Pesanan</label><select id="type"><option>Delivery</option><option>Pickup</option><option>Dine-In</option></select></div>
+      <div class="field" id="addressField"><label>Alamat Delivery</label><textarea id="address" rows="2" placeholder="Alamat lengkap"></textarea></div>
+      <div class="field"><label>Catatan Pesanan</label><textarea id="note" rows="2" placeholder="Contoh: tidak pedas, tanpa es"></textarea></div>
+
+      <div class="actions">
+        <button class="btn ok" id="wa">Order WhatsApp</button>
+        <button class="btn secondary" id="tg">Order Telegram</button>
+      </div>
+      <div class="notice">Pesanan tidak dikirim otomatis. Customer akan diarahkan ke chat admin dengan format pesanan yang sudah disiapkan.</div>
+    </aside>
+  </div>
+</div>
+<script>
+const items=[
+{id:1,n:'Crispy Chicken Combo',p:4.9,e:'🍗',d:'2 pcs chicken, rice & drink'},
+{id:2,n:'Beef Burger Set',p:5.5,e:'🍔',d:'Burger, fries & drink'},
+{id:3,n:'Spicy Wings',p:3.9,e:'🌶️',d:'6 pcs spicy wings'},
+{id:4,n:'Chicken Rice Bowl',p:3.5,e:'🍚',d:'Crispy chicken with rice'},
+{id:5,n:'French Fries',p:2.2,e:'🍟',d:'Golden crispy fries'},
+{id:6,n:'Iced Lemon Tea',p:1.5,e:'🥤',d:'Fresh iced lemon tea'}];
+let cart=[];
+const $=s=>document.querySelector(s);
+function money(v){return '$'+v.toFixed(2)}
+function renderMenu(){
+ $('#menu').innerHTML=items.map(i=>`<article class="item"><div class="photo">${i.e}</div><div class="item-body"><h3>${i.n}</h3><div class="muted">${i.d}</div><div class="price">${money(i.p)}</div><button class="btn" data-add="${i.id}">Add to Cart</button></div></article>`).join('');
+ document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{cart.push(items.find(i=>i.id==b.dataset.add));renderCart()});
+}
+function renderCart(){
+ $('#empty').classList.toggle('hide',cart.length>0);
+ $('#cart').innerHTML=cart.map((i,idx)=>`<div class="cartline"><span>${i.n}</span><span>${money(i.p)} <button class="btn secondary" data-rm="${idx}" style="padding:4px 8px">×</button></span></div>`).join('');
+ document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{cart.splice(+b.dataset.rm,1);renderCart()});
+ $('#total').textContent=money(cart.reduce((a,b)=>a+b.p,0));
+}
+function buildMessage(){
+ if(!cart.length){alert('Pilih minimal 1 menu dulu.');return null}
+ const lines=['ORDER BARU','',...cart.map((i,idx)=>`${idx+1}. ${i.n} - ${money(i.p)}`),'',`Total: ${$('#total').textContent}`,`Nama: ${$('#name').value||'-'}`,`No. HP: ${$('#phone').value||'-'}`,`Tipe: ${$('#type').value}`];
+ if($('#type').value==='Delivery') lines.push(`Alamat: ${$('#address').value||'-'}`);
+ lines.push(`Catatan: ${$('#note').value||'-'}`);
+ return lines.join('\n');
+}
+$('#type').onchange=()=>$('#addressField').classList.toggle('hide',$('#type').value!=='Delivery');
+$('#wa').onclick=()=>{const m=buildMessage();if(m) location.href='https://wa.me/855964065246?text='+encodeURIComponent(m)};
+$('#tg').onclick=()=>{const m=buildMessage();if(m) location.href='https://t.me/kairajsn'};
+renderMenu();renderCart();
+</script>
+</body>
+</html>
